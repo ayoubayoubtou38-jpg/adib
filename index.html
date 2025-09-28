@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adab Zone | سيرفر الديسكورد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* الخطوط والأساسيات */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* شاشة التسجيل */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .auth-title {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .submit-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: block;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            background: #16a085;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* الهيدر */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* زر القائمة */
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* القائمة المنزلقة */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1001;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--light);
+            color: var(--secondary);
+        }
+
+        .nav-links i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            max-width: 1000px;
+            margin: 80px auto 2rem;
+            padding: 0 2rem;
+            display: none;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* الأقسام */
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        /* القوانين */
+        .rules-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .rules-list {
+            list-style: none;
+        }
+
+        .rules-list li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: var(--light);
+            border-radius: 8px;
+            border-right: 4px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rules-list li i {
+            color: var(--accent);
+        }
+
+        /* نموذج التقديم */
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* معلومات السيرفر */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* التذييل */
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            display: none;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* طبقة التعتيم */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* التجاوب */
+        @media (max-width: 768px) {
+            .auth-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .main-content {
+                padding: 0 1rem;
+                margin-top: 70px;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التسجيل -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <h2 class="auth-title">Adab Zone</h2>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="showAuthForm('login')">تسجيل الدخول</div>
+                <div class="auth-tab" onclick="showAuthForm('register')">إنشاء حساب</div>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <form class="auth-form active" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" class="form-control" required placeholder="أدخل بريدك الإلكتروني">
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">كلمة المرور</label>
+                    <input type="password" id="loginPassword" class="form-control" required placeholder="أدخل كلمة المرور">
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="login()">تسجيل الدخول</button>
+            </form>
+
+            <!-- نموذج إنشاء حساب -->
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label class="form-label" for="registerName">الاسم الكامل</label>
+                    <input type="text" id="registerName" class="form-control" required placeholder="أدخل اسمك الكامل">
+                    <div class="error-message" id="registerNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="registerEmail">البريد الإلكتروني</label>
+                    <input type="email" id="registerEmail" class="form-control" required placeholder="أدخل بريدك الإلكتروني">
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="registerPassword">كلمة المرور</label>
+                    <input type="password" id="registerPassword" class="form-control" required placeholder="أدخل كلمة المرور">
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="registerConfirmPassword">تأكيد كلمة المرور</label>
+                    <input type="password" id="registerConfirmPassword" class="form-control" required placeholder="أكد كلمة المرور">
+                    <div class="error-message" id="registerConfirmPasswordError"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="register()">إنشاء حساب</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- الهيدر -->
+    <header id="mainHeader">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-users"></i>
+                <h1>Adab Zone</h1>
+            </div>
+
+            <div class="user-info">
+                <span class="user-name" id="headerUserName">أيوب</span>
+                <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- القائمة المنزلقة -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">القائمة</h2>
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <ul class="nav-links">
+            <li><a class="active" onclick="showSection('home')"><i class="fas fa-home"></i> الرئيسية</a></li>
+            <li><a onclick="showSection('rules')"><i class="fas fa-book"></i> القوانين</a></li>
+            <li><a onclick="showSection('info')"><i class="fas fa-info-circle"></i> معلومات عنا</a></li>
+            <li><a onclick="showSection('application')"><i class="fas fa-edit"></i> التقديم للإدارة</a></li>
+            <li><a onclick="showSection('contact')"><i class="fas fa-envelope"></i> اتصل بنا</a></li>
+        </ul>
+    </div>
+
+    <!-- طبقة التعتيم -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content" id="mainContent">
+        <!-- قسم الترحيب -->
+        <section class="hero">
+            <h2>مرحباً بك في Adab Zone</h2>
+            <p>مجتمع عربي راقي يجمع محبي الأدب والثقافة في بيئة محترمة وآمنة</p>
+        </section>
+
+        <!-- الصفحة الرئيسية -->
+        <section id="home" class="section active">
+            <h2 class="section-title"><i class="fas fa-home"></i> مرحباً بك في سيرفرنا</h2>
+            <p>Adab Zone هو مجتمع ديسكورد عربي يهدف إلى خلق مساحة للتواصل الثقافي والأدبي بين الأعضاء في بيئة محترمة وآمنة.</p>
+            <p>نحن نؤمن بأهمية الحوار البناء وتبادل المعرفة بين الأعضاء، ونسعى دائمًا لتطوير مجتمعنا ليصبح من أفضل المجتمعات العربية على منصة ديسكورد.</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>رومات دردشة متنوعة</h3>
+                    <p>رومات نصية وصوتية منظمة لكل الاهتمامات</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>بيئة آمنة</h3>
+                    <p>حراسة مشددة ومراقبة مستمرة للحفاظ على المجتمع</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3>فعاليات وأنشطة</h3>
+                    <p>مسابقات وألعاب وفعاليات أسبوعية متنوعة</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم القوانين -->
+        <section id="rules" class="section">
+            <h2 class="section-title"><i class="fas fa-book"></i> قوانين السيرفر</h2>
+            <div class="rules-container">
+                <ul class="rules-list">
+                    <li><i class="fas fa-check"></i> الالتزام بالأدب والاحترام في التعامل مع جميع الأعضاء</li>
+                    <li><i class="fas fa-check"></i> منع السب والشتم والكلمات غير اللائقة بأي شكل من الأشكال</li>
+                    <li><i class="fas fa-check"></i> عدم نشر أي محتوى مسيء أو غير أخلاقي</li>
+                    <li><i class="fas fa-check"></i> احترام الخصوصية وعدم نشر معلومات شخصية للآخرين</li>
+                    <li><i class="fas fa-check"></i> الالتزام بالقنوات المخصصة وعدم الخروج عن موضوعها</li>
+                    <li><i class="fas fa-check"></i> منع الإعلانات والدعوات للسيرفرات الأخرى دون إذن</li>
+                    <li><i class="fas fa-check"></i> الابتعاد عن النقاشات السياسية والدينية الحساسة</li>
+                    <li><i class="fas fa-check"></i> الإبلاغ عن أي مخالفات للإدارة مباشرة</li>
+                    <li><i class="fas fa-check"></i> الحفاظ على جو إيجابي وممتع للجميع</li>
+                    <li><i class="fas fa-check"></i> الالتزام بتعليمات الإدارة والمسؤولين</li>
+                    <li><i class="fas fa-check"></i> منع نشر أي محتوى مخالف للقوانين الدولية</li>
+                    <li><i class="fas fa-check"></i> احترام حقوق الملكية الفكرية وعدم نشر محتوى مسروق</li>
+                    <li><i class="fas fa-check"></i> الالتزام بآداب النقاش وعدم التعصب للآراء</li>
+                    <li><i class="fas fa-check"></i> منع انتحال الشخصيات أو إنشاء حسابات وهمية</li>
+                    <li><i class="fas fa-check"></i> الحفاظ على سرية المعلومات الشخصية للمستخدمين</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- قسم المعلومات -->
+        <section id="info" class="section">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> معلومات عن السيرفر</h2>
+            <p>Adab Zone هو مجتمع ديسكورد عربي تأسس عام 2022 بهدف إنشاء مساحة رقمية راقية للتواصل بين العرب من مختلف أنحاء العالم.</p>
+
+            <h3 style="margin: 1.5rem 0 1rem; color: var(--primary);">مميزات السيرفر:</h3>
+            <ul style="padding-right: 1.5rem; margin-bottom: 1.5rem;">
+                <li>رومات دردشة منظمة لكل الاهتمامات</li>
+                <li>رومات صوتية للتواصل المباشر</li>
+                <li>فعاليات أسبوعية ومسابقات</li>
+                <li>بيئة آمنة ومراقبة باستمرار</li>
+                <li>فريق إدارة متاح على مدار الساعة</li>
+                <li>مجتمع نشط ومتفاعل</li>
+            </ul>
+
+            <p>نرحب بانضمامك إلينا ونسعى دائمًا لتطوير السيرفر وتحسين تجربة الأعضاء.</p>
+        </section>
+
+        <!-- قسم التقديم -->
+        <section id="application" class="section">
+            <h2 class="section-title"><i class="fas fa-edit"></i> التقديم للانضمام إلى الإدارة</h2>
+            <form id="appForm">
+                <div class="form-group">
+                    <label class="form-label" for="name">الاسم الكامل</label>
+                    <input type="text" id="name" class="form-control" required placeholder="أدخل اسمك الكامل">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="age">العمر</label>
+                    <input type="number" id="age" class="form-control" required placeholder="أدخل عمرك">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="discord">اسم مستخدم الديسكورد</label>
+                    <input type="text" id="discord" class="form-control" required placeholder="مثال: User#1234">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="experience">هل لديك خبرة سابقة في إدارة سيرفرات؟</label>
+                    <select id="experience" class="form-control" required>
+                        <option value="">اختر...</option>
+                        <option value="نعم">نعم</option>
+                        <option value="لا">لا</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reason">لماذا تريد الانضمام إلى فريق الإدارة؟</label>
+                    <textarea id="reason" class="form-control" required placeholder="اشرح أسباب رغبتك في الانضمام إلى فريق الإدارة"></textarea>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitApplication()">تقديم الطلب</button>
+            </form>
+        </section>
+
+        <!-- قسم الاتصال -->
+        <section id="contact" class="section">
+            <h2 class="section-title"><i class="fas fa-envelope"></i> اتصل بنا</h2>
+            <p>للاستفسارات أو المساعدة، يمكنك التواصل معنا عبر:</p>
+            <ul style="padding-right: 1.5rem; margin-top: 1rem;">
+                <li>البريد الإلكتروني: admin@adabzone.com</li>
+                <li>الديسكورد: Adab Zone Server</li>
+                <li>تويتر: @AdabZone</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- التذييل -->
+    <footer id="mainFooter">
+        <div class="footer-content">
+            <p>Adab Zone &copy; 2023 - جميع الحقوق محفوظة</p>
+            <p style="margin-top: 10px; opacity: 0.8;">مجتمع الأديب - حيث يلتقي العرب في بيئة آمنة وممتعة</p>
+        </div>
+    </footer>
+
+    <script>
+        // بيانات المستخدمين (في التطبيق الحقيقي ستكون في قاعدة بيانات)
+        let users = JSON.parse(localStorage.getItem('adabZoneUsers')) || [];
+        let currentUser = null;
+
+        // التحكم في نماذج التسجيل
+        function showAuthForm(formType) {
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+
+            if (formType === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        // إخفاء رسائل الخطأ
+        function hideAllErrors() {
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.style.display = 'none';
+            });
+        }
+
+        // تسجيل الدخول
+        function login() {
+            hideAllErrors();
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            let hasError = false;
+
+            if (!email) {
+                document.getElementById('loginEmailError').textContent = 'البريد الإلكتروني مطلوب';
+                document.getElementById('loginEmailError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = 'كلمة المرور مطلوبة';
+                document.getElementById('loginPasswordError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // البحث عن المستخدم
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showMainApp();
+            } else {
+                document.getElementById('loginPasswordError').textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                document.getElementById('loginPasswordError').style.display = 'block';
+            }
+        }
+
+        // إنشاء حساب
+        function register() {
+            hideAllErrors();
+
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            let hasError = false;
+
+            if (!name) {
+                document.getElementById('registerNameError').textContent = 'الاسم الكامل مطلوب';
+                document.getElementById('registerNameError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (!email) {
+                document.getElementById('registerEmailError').textContent = 'البريد الإلكتروني مطلوب';
+                document.getElementById('registerEmailError').style.display = 'block';
+                hasError = true;
+            } else if (users.find(u => u.email === email)) {
+                document.getElementById('registerEmailError').textContent = 'هذا البريد الإلكتروني مستخدم بالفعل';
+                document.getElementById('registerEmailError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (!password) {
+                document.getElementById('registerPasswordError').textContent = 'كلمة المرور مطلوبة';
+                document.getElementById('registerPasswordError').style.display = 'block';
+                hasError = true;
+            } else if (password.length < 6) {
+                document.getElementById('registerPasswordError').textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                document.getElementById('registerPasswordError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (!confirmPassword) {
+                document.getElementById('registerConfirmPasswordError').textContent = 'تأكيد كلمة المرور مطلوب';
+                document.getElementById('registerConfirmPasswordError').style.display = 'block';
+                hasError = true;
+            } else if (password !== confirmPassword) {
+                document.getElementById('registerConfirmPasswordError').textContent = 'كلمات المرور غير متطابقة';
+                document.getElementById('registerConfirmPasswordError').style.display = 'block';
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // إنشاء حساب جديد
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password,
+                joinDate: new Date().toLocaleDateString('ar-SA')
+            };
+
+            users.push(newUser);
+            localStorage.setItem('adabZoneUsers', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+
+            showMainApp();
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showAuthScreen();
+        }
+
+        // إظهار التطبيق الرئيسي
+        function showMainApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('mainFooter').style.display = 'block';
+
+            document.getElementById('headerUserName').textContent = currentUser.name;
+        }
+
+        // إظهار شاشة التسجيل
+        function showAuthScreen() {
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+
+            // إعادة تعيين النماذج
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+            hideAllErrors();
+        }
+
+        // التحقق من تسجيل الدخول عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            } else {
+                showAuthScreen();
+            }
+
+            // إظهار القسم الرئيسي
+            showSection('home');
+        });
+
+        // التحكم في القائمة المنزلقة
+        const menuToggle = document.getElementById('menuToggle');
+        const closeMenu = document.getElementById('closeMenu');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        });
+
+        closeMenu.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        overlay.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // إظهار وإخفاء الأقسام
+        function showSection(sectionId) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // إظهار القسم المطلوب
+            document.getElementById(sectionId).classList.add('active');
+
+            // تحديث القائمة النشطة
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // إغلاق القائمة
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+
+            // التمرير إلى الأعلى
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // إرسال نموذج التقديم
+        function submitApplication() {
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const discord = document.getElementById('discord').value;
+            const experience = document.getElementById('experience').value;
+            const reason = document.getElementById('reason').value;
+
+            if (!name || !age || !discord || !experience || !reason) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            // هنا يمكنك إضافة كود إرسال البيانات إلى الخادم
+            alert('تم تقديم طلبك بنجاح! سنقوم بمراجعته والرد عليك قريباً.');
+
+            // إعادة تعيين النموذج
+            document.getElementById('appForm').reset();
+        }
+    </script>
+</body>
+</html>
